@@ -1,0 +1,26 @@
+SELECT * FROM Jakes_DB.cars;
+
+SELECT * FROM Jakes_DB.users;
+
+SELECT bin_to_uuid(userid) AS userId, username, email, password FROM Jakes_DB.users
+
+SELECT COUNT(*) AS count FROM Jakes_DB.users WHERE username='jamminjake' OR email = 'jake@gmail.com'
+
+SELECT bin_to_uuid(userid) AS userId, username, email FROM Jakes_DB.users WHERE username = 'trucklover'
+
+//using trucklover id...
+SELECT COUNT(*) AS count FROM Jakes_DB.cars WHERE bin_to_uuid(userid) = '3d8fa0fa-0207-11f1-b3f5-9eb3a830f53f'
+
+INSERT INTO `Jakes_DB`.`users`
+(`userid`,
+`username`,
+`email`,
+`password`,
+`create_time`)
+VALUES
+(uuid_to_bin(uuid()),
+'jamminjake',
+'jake@gmail.com',
+'1234',
+CURRENT_TIMESTAMP);
+
