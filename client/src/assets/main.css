@@ -1,0 +1,4 @@
+@import "tailwindcss";
+.Vue-Toastification__toast {
+  background-color: #ff5252 !important;
+}
