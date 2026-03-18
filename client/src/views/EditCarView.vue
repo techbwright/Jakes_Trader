@@ -4,10 +4,19 @@ import { reactive, onMounted, ref } from 'vue';
 import { useToast } from 'vue-toastification';
 import { useRoute } from 'vue-router';
 import axios from 'axios';
-const imgUrlServer = ref('');
+
+const hasImg = ref(false);
+const previewUrls = ref([]);
+const images = ref([]);
+const imgUploadPaths = ref([]);
+const baseUrl = 'http://localhost:8080/api';
+const imageUrl = ref([]);
+//const imgUrlServer = ref('');
 const CurrentImgUrl = ref('');
 const route = useRoute();
 const carId = route.params.id;
+const acceptedImgTypes = "image/png, image/jpeg, .png, .jpg, .jpeg";
+const maxNumberOfImages = 2;
 const form = reactive({
   type: ' ',
   title: ' ',
@@ -21,22 +30,22 @@ const state = reactive({
 });
 const toast = useToast();
 const handleSubmit = async() => {
-await upLoadImage(); 
+await uploadMultipleImages();
+
 const updatedCar = {
   type: form.type,
   title: form.title,
   description: form.description,
   value: form.value,
   location: form.location,
-  imgUrl: imgUrlServer.value
+  imgUrl: imgUploadPaths.value[0],
+  imgUrl2: imgUploadPaths.value[1]
 }
 
 try{
   console.log('This is the updatedCar:', updatedCar);
   console.log('This is the carId:', carId);
 const response = await axios.put(`/api/cars/${carId}`, updatedCar);
-//npm i vue-toastification@next
-//Initialize in main.js 
 toast.success('Car Updated!');
 //router.push(`/cars/${carId}`);
     }
@@ -46,23 +55,35 @@ toast.error('The Car Was NOT Updated!');
     }   
 };
 
-//*** Handle Image Uploading ***/
-/*** TODO: Check current img exists and use it in the update if a new img is not chosen by the user */
-const acceptedTypes = "image/png, image/jpeg, .png, .jpg, .jpeg";
-const message = ref('');
-const imgPreviewUrl1 = ref('');
-//TODO Multiple image upload
-const onFileChange = (event) => {
-  const file = event.target.files[0];
-  if (file) {
-    //previewUrl.value = URL.createObjectURL(file);
-    imgPreviewUrl1.value = URL.createObjectURL(file);
-  }
-};
-/*** TODO: Multiple Image input instead of single ***/
-const upLoadImage = async () => {
-  const imgForm = document.getElementById('imgForm');
-  const formData = new FormData(imgForm);
+/*** Handle multiple image uploads ***/
+const onFileChangeMultiple = (event) => {
+ images.value = Array.from(event.target.files);
+  if (images.value.length > maxNumberOfImages) {
+    toast.error(`You can only upload up to ${maxNumberOfImages} images.`);
+    removeImages();
+    return;
+  } 
+  //Preview the selected images before uploading
+  previewUrls.value = images.value.map(file => URL.createObjectURL(file));
+};  
+
+const removeImages = () => {
+  for(let i = 0; i < previewUrls.value.length; i++){
+    URL.revokeObjectURL(previewUrls.value[i]);
+  } 
+  previewUrls.value = [];
+  images.value = [];
+  const fileInput = document.querySelector('input[type="file"][multiple]');
+  if (fileInput) {
+    fileInput.value = '';
+  }   
+};  
+
+const uploadMultipleImages = async () => {
+  const form = document.getElementById('formMultiple');
+  //Case where user does not select a new image is handled in the backend. We will just keep the current images.
+
+  const formData = new FormData(form);
 
   try {
     const response = await axios.post('/api/upload', formData, {
@@ -71,27 +92,17 @@ const upLoadImage = async () => {
       },
       withCredentials: true
     });
-    //**Path to the image on the server**//
-    //const imgUrlServer = response.data.filePath;
-    imgUrlServer.value = response.data.filePath;
-    message.value = imgUrlServer;
-    //console.log(imgUrlServer);
-     //toast.success('Image Uploaded Successfully!');
 
+imgUploadPaths.value = response.data.imgUrls.map(path => path);
+    hasImg.value = true;
+    removeImages();
+    console.log('Upload successful');
   } catch (error) {
-    
-    message.value = 'Upload failed';
-    toast.error('Image Upload Failed!');   
+    //messages.value = 'Upload failed';
+    hasImg.value = false;
+    console.log('Upload failed:', error);
   }
-};
-
-const onCancel = () => {
-  //router.push('/cars');
-  URL.revokeObjectURL(imgPreviewUrl1.value);
-  imgPreviewUrl1.value = '';
-      
-  message.value = '';  
-};
+};  
 
 let USDollar = new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -102,7 +113,7 @@ onMounted(async () => {
        const response = await axios.get(`/api/cars/${carId}`);
 state.car = response.data;
 //console.log('state',state.car);
-CurrentImgUrl.value = 'http://localhost:8080/api' + state.car.imgUrl;
+imageUrl.value.push( state.car.imgUrl, state.car.imgUrl2);
 //Populate inputs
 form.type = state.car.type.trim().toLowerCase();
 form.title = state.car.title;
@@ -123,30 +134,34 @@ form.location = state.car.location;
 
 
 <div class="bg-white px-6 py-2 mb-0 shadow-md rounded-t-md border m-4 md:m-0 border-b-0" >
-          
-          <form id="imgForm" @submit.prevent="upLoadImage()">
-  <div>
-    <h2 class="text-3xl text-center font-semibold mb-6">Edit Car</h2>
-    <h3 class="text-xl text-center font-semibold mb-6">Current Image</h3>
-    <div class="flex flex-col items-center justify-center">
-      <img :src="CurrentImgUrl" alt="Current Image" style="max-width: 150px; margin-top: 10px;" />
-    </div>
-<div class="flex flex-col items-center justify-center">
-  <div v-show="imgPreviewUrl1" class="flex items-center justify-center">
-      <img :src="`${imgPreviewUrl1}`" alt="Image Preview" style="max-width: 150px; margin-top: 10px;" />
+          <!-- Image Upload Form -->
+          <form id="formMultiple" @submit.prevent="uploadMultipleImages()">
+  <h2 class="text-3xl text-center font-semibold mb-6">Edit Car</h2>
+  <div class="flex flex-row items-center justify-center mt-4">
+      <input id="imgInput" ref="images" type="file" multiple :accept="acceptedImgTypes" @change="onFileChangeMultiple" name="images" style="display: none;" required />
+      <label class="bg-red-500 py-2 px-2 m-4 hover:bg-red-600 text-white text-center font-bold rounded-full focus:outline-none focus:shadow-outline w-50" for="imgInput">Choose Images</label>
       </div>
-      <div class="flex flex-row items-center justify-center mt-4">
-    <input id="imgInput" style="display: none;" type="file" name="image" :accept="acceptedTypes" @change="onFileChange" required />
-    <label class="bg-red-500 py-2 px-2 m-4 hover:bg-red-600 text-white text-center font-bold rounded-full focus:outline-none focus:shadow-outline w-50" for="imgInput">Choose Image</label>  
     
-      <button type="button" @click="onCancel"class="bg-red-500 hover:bg-red-600 text-white font-bold m-4 py-2 px-2 max-w-32 rounded-full w-full focus:outline-none focus:shadow-outline h-10" value="">Remove</button>
-      </div>
+        
+          <div v-if="previewUrls.length > 0"> 
+          <div class="flex flex-col space-y-4 items-center justify-center">
+            <p class="text-xl font-bold">Preview: Images To Be Uploaded</p>
+            <div class="grid grid-cols-2 md:grid-cols-2 gap-4">
+              <img v-for="(url, index) in previewUrls" :key="index" :src="url" class="max-w-36 rounded-md" alt="Image Preview"/>
+            </div>
+          <div>
+          <button @click="removeImages(index)" class="bg-red-500 hover:bg-red-600 text-white font-bold m-4 py-2 px-2 max-w-32 rounded-full w-full focus:outline-none focus:shadow-outline h-10">Remove Images</button>
+          </div>
+        </div>
+       </div>
+        <div v-else="previewUrls.length === 0" class="flex items-center justify-center">
+          <div class="flex space-x-4">
+<img v-for="(url, index) in imageUrl" :key="index" class="max-w-40 rounded-md" :src="`${baseUrl}${url}`" alt="Car Image" />
 </div>
-      <div >{{ message }}
-     <br/>
-      </div>
-      </div>   
-   </form>
+   </div>     
+          
+      
+   </form>  
           </div> 
 
 

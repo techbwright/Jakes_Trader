@@ -8,11 +8,14 @@ import { useModalStore } from '@/stores/modalStore';
 const toast = useToast();
 
   const error = ref(null);
+
 export const useAuthStore = defineStore('auth', () => {
 const modalStore = useModalStore(); //For logout  
 const isAuthenticated = ref(false);
 const userName = ref('');
 const userID = ref('');
+
+//*** User Login ***/
     async function login(userCredentials) {
       // API call and state updates
       error.value = null; // Clear previous errors
@@ -36,10 +39,12 @@ const userID = ref('');
       } catch (err) {
         error.value = err.message || 'An error occurred during login.';
         console.error('Login failed:', error.value);
-        toast.error('Login Failed! auth 29 Error:' + error.value);
+        toast.error('Login Failed! auth 39 Error:' + error.value);
       }
     }
-  function logout() {
+
+/*** User Logout ***/
+    function logout() {
       axios.post('api/logout', null, {withCredentials: true});
       isAuthenticated.value = false;
       modalStore.closeModal();
@@ -54,3 +59,5 @@ const userID = ref('');
       error
     };
 });
+
+

@@ -17,10 +17,15 @@ export const registerUser = async (req, res) => {
 //Hash password using bcryptjs - npm i bcryptjs
 const salt = await bcrypt.genSalt(10);
 const hashedPassword = await bcrypt.hash(password, salt);
-const newUser = await createNewUser(username, email, hashedPassword);
- //Generate JWT token
-            const token = generateToken({id: rows[0].id, username: rows[0].username, email: rows[0].email});
-res.status(201).json({ message: 'New user registered successfully', token });
+try{
+const result = await createNewUser(username, email, hashedPassword);
+ 
+res.status(201).json({ message: 'New user registered successfully'});
+    }
+    catch(error) {
+console.error('Error adding user:', error);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
     }   
 };
 

@@ -48,10 +48,10 @@ const { isAuthenticated } = storeToRefs(authStore);
                     My Account
                     </button>
 
-                    <button v-if="!isAuthenticated" class="bg-white text-red-500
-                     hover:text-red-700
-                    px-2 py-2">Create Account
-                    </button>
+                    <router-link v-if="!isAuthenticated" 
+        to="/createUser" class="text-red-500 hover:text-red-700">
+        <span @click="modalStore.closeModal">Create Account</span>
+        </router-link>
      </div>
     </div>
   </div>

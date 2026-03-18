@@ -26,16 +26,19 @@ const storage = multer.diskStorage({
 });
 
 const upload = multer({ storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // Limit file size to 5MB
+  limits: { fileSize: 6 * 1024 * 1024 }, // Limit file size to 6MB
   fileFilter: (req, file, cb) => {
-    console.log('File Mime type: ' + file.mimetype);
+    //console.log('File Mime type: ' + file.mimetype);
     const filetypes = /jpeg|jpg|png/; 
     const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
+    console.log('File extension valid: ' + extname);
     // Check mime type as well
     //This does not work - gets from client which is not reliable. 
     //TODO: Implement "file-type" package or something like it to get a more secure result..
     const mimetype = filetypes.test(file.mimetype);
+    console.log('File mimetype valid: ' + mimetype);
     if (extname && mimetype) {
+      
       return cb(null, true);
     }
     else {

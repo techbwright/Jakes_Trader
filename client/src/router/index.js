@@ -8,6 +8,7 @@ import CarView from "@/views/CarView.vue";
 import AddCarView from "@/views/AddCarView.vue";
 import EditCarView from "@/views/EditCarView.vue";
 import  LoginView from "@/views/LoginView.vue";
+import CreateUserView from "@/views/CreateUserView.vue";
 import { ref } from "vue";
 
 const router = createRouter({
@@ -46,6 +47,11 @@ meta: { requiresAuth: true }
             path: '/login',
             name: 'login',
             component: LoginView
+        },
+        {
+            path: '/createUser',
+            name: 'createUser',
+            component: CreateUserView
         },
         {
             path: '/:catchAll(.*)',

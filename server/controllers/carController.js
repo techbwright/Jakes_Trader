@@ -36,9 +36,9 @@ export const reqCarByID = async (req, res) => {
 export const reqUpdateCar = async (req, res) => {
     const carID = parseInt(req.params.id);
     //const value = parseFloat(req.body.value.replace(/[$,]/g, ""));
-    const { type, title, description, value, location, imgUrl} = req.body;
+    const { type, title, description, value, location, imgUrl, imgUrl2 } = req.body;
     try {
-        const result = await updateCar(type, title, description, parseFloat(req.body.value.replace(/[$,]/g, "")), location, imgUrl, carID);
+        const result = await updateCar(type, title, description, parseFloat(req.body.value.replace(/[$,]/g, "")), location, imgUrl, imgUrl2, carID);
         //console.dir(result);
         res.json({ message: 'Car updated successfully' });
     } catch (error) {
@@ -60,6 +60,8 @@ export const reqMaxID = async (req, res) => {
 };
 
 /***  Image uploading section ***/
+/* THIS IS THE POINT THAT WORKS FOR SINGLE UPLOAD */
+/*
 export const uploadImage = async (req, res) => {
     try{
        // express.post('/upload', upload.single('image'), (req, res) => {
@@ -83,17 +85,19 @@ if (!req.file) {
   catch (error) {
         console.error('Car Controller 83 - Error uploading image:', error);
         res.status(500).json({ 
-            message: 'Controller 88 Internal Server Error' });
+            message: 'Controller Internal Server Error' });
  };
 };
+*/
+
 
 /*** End Image Upload Section ***/
 
 export const reqAddCar = async (req, res) => {
-    const { userid, type, title, description, value, location, imgUrl} = req.body;
+    const { userid, type, title, description, value, location, imgUrl, imgUrl2 } = req.body;
     //console.log('reqAddCar userid:', userid);
     try {
-        const result = await addCar(userid, type, title, description, parseFloat(req.body.value.replace(/[$,]/g, "")), location, imgUrl);
+        const result = await addCar(userid, type, title, description, parseFloat(req.body.value.replace(/[$,]/g, "")), location, imgUrl, imgUrl2);
         res.json({ id: result.insertId });
  
     } 

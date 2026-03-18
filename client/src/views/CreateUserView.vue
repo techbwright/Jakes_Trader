@@ -1,43 +1,48 @@
 <script setup>
-import { useAuthStore } from '@/stores/auth';
-import { reactive } from 'vue';
-import logoNavName from '@/assets/img/logo-nav-name.png'
-import { ref } from 'vue';
-import { storeToRefs } from 'pinia';
-import { useModalStore } from '@/stores/modalStore';
+import axios from 'axios';
+import { reactive, ref } from 'vue';
+import logoNavName from '@/assets/img/logo-nav-name.png';
 import { RouterLink } from 'vue-router';
 import { useRouter } from 'vue-router';
+import { useToast } from 'vue-toastification';
 const router = useRouter();
-const modalStore = useModalStore();
-const emit = defineEmits(['loginSuccess']);//Close modal
-const authStore = useAuthStore();
-const { isAuthenticated } = storeToRefs(authStore);
+const toast = useToast();
+
 const createUserForm = reactive({
 username: '',
 password: '',
 email: '' 
 });
 const handleSubmit = async() => {   
-const userCreds = {
-  username: loginForm.username,
-  password: loginForm.password, 
-  email: loginForm.email
+const userData = {
+  username: createUserForm.username,
+  password: createUserForm.password, 
+  email: createUserForm.email
 };
-await authStore.createUser(userCreds);
+/** Create The New User Account ***/
+try {
+  console.log('New User Data:', userData);
+  const response = await axios.post('/api/register', userData);
   
+  toast.success('Account created successfully! Please log in.');
     router.push('/');
-    emit('createUserSuccess');
-};
+ } catch (error)
+ {
+    toast.error('Account Creation Failed! createUser 55');
+  }     
+}
+
+
 </script>
 <template>
     <section class="bg-red-50">
-      <div class="container m-auto max-w-2xl py-10">
-         <form id="loginForm" @submit.prevent="handleSubmit()" class="flex items-center justify-center">
-          <div class="form py-4 w-xs">
+      <div class="container m-auto max-w-3xl py-10">
+         <form id="createUserForm" @submit.prevent="handleSubmit()" class="flex items-center justify-center">
+          <div class="form py-4 w-xl">
             <div class="grid grid-cols-1 bg-white">
              <div>
                <img class="w-40 mx-auto" :src="logoNavName" alt="Logo">
-                <h1 class="text-red-700 text-center text-4xl mb-6">Login</h1>
+                <h1 class="text-red-700 text-center text-4xl mb-6">Create Account</h1>
             </div>
 
       <div class="text-center">

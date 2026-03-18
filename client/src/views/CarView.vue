@@ -16,12 +16,12 @@ const route = useRoute();
 const router = useRouter();
 const toast = useToast();
 const carId = route.params.id;
-const imageUrl = ref('');
+const baseUrl = 'http://localhost:8080/api';
+const imageUrl = ref([]);
 const state = reactive({
   car: {},
   isLoading: true
 });
-// async
 const deleteCar = async () => {
 try {
   const confirm = window.confirm('Are You Sure You Want To Delete This Car?');
@@ -37,15 +37,10 @@ await axios.delete(`/api/cars/${carId}`);
 }
 onMounted(async ()=>{
     try{
-//const response = await axios.get(`http://localhost:8000/cars/${carId}`);
-//Use Proxy instead -Can't use localhost if we deploy
-//We can use '/api/ ' instead. 
-//Proxy setup in vite.config.
+///api proxy setup in vite.config.
 const response = await axios.get(`/api/cars/${carId}`);
-//const response = await axios.get('/api/cars/2');
 state.car = response.data;
-imageUrl.value = 'http://localhost:8080/api' + state.car.imgUrl;
-console.log( state.car.imgUrl);
+imageUrl.value.push( state.car.imgUrl, state.car.imgUrl2);
     }
     catch(error){
 console.error('Error Fetching The Car ', error);
@@ -58,10 +53,6 @@ let USDollar = new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
 });
-
-
-//console.log( state.car.imgUrl);
-//console.log('CarView Image URL: ' + imageUrl);
 </script>
 <template>
   <BackButton />
@@ -71,7 +62,9 @@ let USDollar = new Intl.NumberFormat('en-US', {
           <main>
            <div class="bg-white p-4 rounded-lg shadow-md">
             <div class="flex items-center justify-center">
-              <img class="w-48" :src="imageUrl" alt="Car Image" />
+              <div v-if="imageUrl.length > 0" class="flex space-x-4">
+                <img v-for="(url, index) in imageUrl" :key="index" class="w-48 rounded-md" :src="`${baseUrl}${url}`" alt="Car Image" />
+              </div>
             </div>
            </div>
           <div class="bg-white p-6 rounded-lg shadow-md text-center md:text-left mt-6">
