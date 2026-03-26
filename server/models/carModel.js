@@ -3,13 +3,13 @@ import path from 'path';
 import fs from 'fs';
 
 const getAllCars = async () => {
-    const [rows] = await pool.query('SELECT listingid, type, title, description, CAST(value AS DECIMAL(10,2)) AS value, location, imgUrl, imgUrl2 FROM cars');
+    const [rows] = await pool.query('SELECT listingid, type, title, description, CAST(value AS DECIMAL(10,2)) AS value, location, imgUrl, imgUrl2 FROM cars where isactive = 1');
     return rows;
     //console.log(rows);
 }
 //Get Car By ID Function
 const getCarsByID = async (id) => {
-    const [rows] = await pool.query(`SELECT listingid, type, title, description, CAST(value AS DECIMAL(10,2)) AS value, location, imgUrl, imgUrl2 FROM cars WHERE listingid = ?`, [id]);
+    const [rows] = await pool.query(`SELECT listingid, bin_to_uuid(userid) AS userid, type, title, description, CAST(value AS DECIMAL(10,2)) AS value, location, imgUrl, imgUrl2, bin_to_uuid(soldtoid) AS  soldtoid FROM cars WHERE listingid = ?`, [id]);
     const row = rows[0];
     return row;
 }
@@ -20,7 +20,6 @@ const updateCar = async (type, title, description, value, location, imgUrl, imgU
 if(imgUrl === undefined){//(imgUrl === null || imgUrl === undefined || imgUrl === ''){
     const [result] = await pool.query(`UPDATE cars SET type= ?, title = ?, description = ?, value = ?, location = ? WHERE listingid = ?`, [type, title, description, value, location, idcars]);
     return result;
-    //console.log(result);
 }
 else if (imgUrl !== undefined && imgUrl2 === undefined){ 
     //User selected one new image, so update imgUrl in the database and delete the old image from the server.
@@ -74,7 +73,6 @@ else if (imgUrl !== undefined && imgUrl2 === undefined){
         }
         const [result] = await pool.query(`UPDATE cars SET type= ?, title = ?, description = ?, value = ?, location = ?, imgUrl = ?, imgUrl2 = ? WHERE listingid = ?`, [type, title, description, value, location, imgUrl, imgUrl2, idcars]);
         return result;
-        //console.log(result);
     }
 }
 
@@ -96,10 +94,8 @@ const addCar = async (userid, type, title, description, value, location, imgUrl)
 
 /* MULTIPLE IMAGE UPLOAD */
 const addCar = async (userid, type, title, description, value, location, imgUrl, imgUrl2) => {
-    //console.log('Adding car with userId:', userid);
-    const [result] = await pool.query(`INSERT INTO cars (userid, type, title, description, value, location, imgUrl, imgUrl2) VALUES (uuid_to_bin(?), ?, ?, ?, ?, ?, ?, ?)`, [userid, type, title, description, value, location, imgUrl, imgUrl2]);
+    const [result] = await pool.query(`INSERT INTO cars (userid, type, title, description, value, location, imgUrl, imgUrl2, isactive) VALUES (uuid_to_bin(?), ?, ?, ?, ?, ?, ?, ?, 1)`, [userid, type, title, description, value, location, imgUrl, imgUrl2]);
     return result;
-    //console.log(result);
 }
 
 
@@ -134,8 +130,21 @@ const [rows] = await pool.query(`SELECT imgUrl, imgUrl2 FROM cars WHERE listingi
 
     const [result] = await pool.query(`DELETE FROM cars WHERE listingid = ?`, [listingid]);
     return result;
-    //console.log(result);
 }
 
+const buyNow = async (buyerid, listingid ) => {
+    const [result] = await pool.query(`UPDATE cars SET isactive = 0, soldtoid = uuid_to_bin(?) WHERE listingid = ?`, [buyerid, listingid]);
+    return result;
+}
 
-export {getAllCars, getCarsByID, updateCar, addCar, deleteCar, getMaxID};
+const getCartItems = async (userId) => {
+    const [rows] = await pool.query(`SELECT listingid, type, title, CAST(value AS DECIMAL(10,2)) AS value FROM cars WHERE soldtoid = uuid_to_bin(?) and isactive = 1`, [userId]);
+    return rows;
+}
+
+const addCartItem = async (userId, listingId) => {
+    const [result] = await pool.query(`UPDATE cars SET soldtoid = uuid_to_bin(?) WHERE listingid = ?`, [userId, listingId]);
+    return result;
+}
+
+export {getAllCars, getCarsByID, updateCar, addCar, deleteCar, getMaxID, buyNow, getCartItems, addCartItem};

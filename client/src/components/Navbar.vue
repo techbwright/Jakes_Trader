@@ -83,9 +83,9 @@ const navigateOnEnter = () => {
                 
               
 <i @click="modalStore.openModal('userOptions')" class="pi pi-user text-red-700 hover:text-red-500 py-2 px-2" ></i>
-
+<RouterLink v-if="isAuthenticated" to="/cart">
                 <i class="pi pi-shopping-cart text-red-700 hover:text-red-500 py-2 px-1" ></i>
-                
+                </RouterLink>
               </div>
             </div>
           </div>

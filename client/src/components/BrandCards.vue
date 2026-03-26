@@ -25,8 +25,7 @@ import Card from './BrandCard.vue';
             <h3 class="text-2xl font-bold">Matchbox</h3>
             <RouterLink
               :to="{name: 'cars', query: { term: 'matchbox' }}"
-              class="inline-block bg-red-500 text-white rounded-lg px-4 py-2 hover:bg-red-600"
-            >
+              class="inline-block bg-red-500 text-white rounded-lg px-4 py-2 hover:bg-red-600">
               Browse Cars
             </RouterLink>
          </Card>
@@ -37,8 +36,7 @@ import Card from './BrandCard.vue';
             <h3 class="text-2xl font-bold">Jada</h3>
             <RouterLink
               :to="{name: 'cars', query: { term: 'jada' }}"
-              class="inline-block bg-red-500 text-white rounded-lg px-4 py-2 hover:bg-red-600"
-            >
+              class="inline-block bg-red-500 text-white rounded-lg px-4 py-2 hover:bg-red-600">
               Browse Cars
             </RouterLink>
          </Card>

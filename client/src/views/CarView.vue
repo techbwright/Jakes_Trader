@@ -3,15 +3,17 @@ import { useAuthStore } from '@/stores/auth';
 import { storeToRefs } from 'pinia';
 import { useRoute, RouterLink, useRouter } from 'vue-router';
 import PulseLoader from 'vue-spinner/src/PulseLoader.vue';
-import { reactive, onMounted } from 'vue';
+import { reactive, onMounted, ref } from 'vue';
 import BackButton from '@/components/BackButton.vue';
 import { useToast } from 'vue-toastification';
 import axios from 'axios';
-import { ref } from 'vue';
 
 const authStore = useAuthStore();
 const { isAuthenticated } = storeToRefs(authStore);
 
+const listingOwner = ref('');
+const currentUserID = ref('');
+const soldToID = ref('');
 const route = useRoute();
 const router = useRouter();
 const toast = useToast();
@@ -35,12 +37,48 @@ await axios.delete(`/api/cars/${carId}`);
   toast.error('There Was An Error Deleting The Car.');
 }
 }
+
+const buyNow = async () => {
+  try {
+    const confirm = window.confirm('Are You Sure You Want To Buy This Car?');
+    if (confirm) {
+      //TODO: Handle Point Of Sale (Bank Trasaction), Shipping Details...
+      await axios.put(`/api/cars/${currentUserID.value}/buy/${carId}`);
+      toast.success('Car Purchased!');
+      router.push('/cars');
+    }
+  } catch (error) {
+    console.error('Error Purchasing Car', error);
+    toast.error('There Was An Error Purchasing The Car.');
+  }
+};  
+
+const addToCart = async () => {
+  try {
+    const confirm = window.confirm('Are You Sure You Want To Add This Car To Your Cart?');
+    if (confirm) {
+      await axios.put(`/api/cars/${currentUserID.value}/addtocart/${carId}`);
+      toast.success('Car Added To Cart!');
+      router.push('/cart');
+    }
+  } catch (error) {
+    console.error('Error Adding Car To Cart', error);
+    toast.error('There Was An Error Adding The Car To Your Cart.');
+  }
+};  
+
 onMounted(async ()=>{
     try{
 ///api proxy setup in vite.config.
 const response = await axios.get(`/api/cars/${carId}`);
 state.car = response.data;
 imageUrl.value.push( state.car.imgUrl, state.car.imgUrl2);
+listingOwner.value = state.car.userid;  
+soldToID.value = state.car.soldtoid;
+console.log('Listing Owner ID:', listingOwner.value);
+currentUserID.value = authStore.userID;
+console.log('Current User ID:', currentUserID.value);
+console.log('Sold To ID:', soldToID.value);
     }
     catch(error){
 console.error('Error Fetching The Car ', error);
@@ -82,14 +120,29 @@ let USDollar = new Intl.NumberFormat('en-US', {
               </h3>
               <p class="mb-4">
                 {{ state.car.description }}</p>
-              <h3 class="text-red-800 text-lg font-bold mb-2">Value</h3>
-              <p class="mb-4">{{USDollar.format(state.car.value) }}</p>
+
+                <div class="flex flex-row gap-4 m-auto">
+              <h3 class="text-red-800 text-lg font-bold ">Buy It Price</h3>
+              
+                
+                
+              <p class="mt-1">{{USDollar.format(state.car.value) }}</p>
+             
+              
+              <button v-if="isAuthenticated && currentUserID !== listingOwner" @click="buyNow" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 mt-0 rounded-full focus:outline-none focus:shadow-outline">
+                Buy Now
+              </button>
+              <button v-if="isAuthenticated && currentUserID !== soldToID && listingOwner !== currentUserID" @click="addToCart" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 mt-0 rounded-full focus:outline-none focus:shadow-outline">
+                Add To Cart
+              </button>
+              </div>
+             
             </div>
           </main>
           <!-- Sidebar -->
              <aside>             
             <!-- Manage -->
-            <div v-if="isAuthenticated" class="bg-white p-6 rounded-lg shadow-md mt-6">
+            <div v-if="isAuthenticated && listingOwner === currentUserID" class="bg-white p-6 rounded-lg shadow-md mt-6">
               <h3 class="text-xl font-bold mb-6">Manage Car</h3>
               <!--state.car.idcars -->
               <RouterLink

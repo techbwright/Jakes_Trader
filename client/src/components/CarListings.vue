@@ -1,10 +1,7 @@
 <script setup>
-//import carData from '@/cars.json' 
-//import {reactive, defineProps, onMounted, computed} from 'vue'
 import {reactive, onMounted, computed} from 'vue'
 import CarListing from './CarListing.vue';
 import { RouterLink, useRoute } from 'vue-router';
-//npm i axios
 import axios from 'axios';
 import PulseLoader from 'vue-spinner/src/PulseLoader.vue';
 const route = useRoute();
@@ -28,7 +25,6 @@ onMounted(async ()=>{
 //We can use '/api/ ' instead. 
 //Proxy setup in vite.config.
 const response = await axios.get('/api/cars');
-//const response = await axios.get('http://localhost:8080/cars');
  
 //Brandcard Filter - By type
 if(searchTerm === undefined){//brandFilter === undefined){

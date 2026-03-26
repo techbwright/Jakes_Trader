@@ -4,6 +4,7 @@ import {ref} from 'vue';
 import { useToast } from 'vue-toastification';
 import { jwtDecode } from "jwt-decode";
 import { useModalStore } from '@/stores/modalStore';
+import router from '@/router';
 
 const toast = useToast();
 
@@ -49,6 +50,7 @@ const userID = ref('');
       isAuthenticated.value = false;
       modalStore.closeModal();
       toast.success('Logout Successful!');
+      router.push('/'); 
     }
     return {
       userName,

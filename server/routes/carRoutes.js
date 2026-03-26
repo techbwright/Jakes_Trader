@@ -1,5 +1,5 @@
 import express from 'express';
-import { reqAllCars, reqCarByID, reqUpdateCar, reqAddCar, reqMaxID, reqDeleteCar } from '../controllers/carController.js';
+import { reqAllCars, reqCarByID, reqUpdateCar, reqAddCar, reqMaxID, reqDeleteCar, reqBuyNow, reqCartItems, reqAddCartItem } from '../controllers/carController.js';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
@@ -9,10 +9,14 @@ import { fileURLToPath } from 'url';
 export const carsRouter = express.Router();
 carsRouter.get('/cars', reqAllCars);
 carsRouter.get('/cars/:id', reqCarByID);
-carsRouter.put('/cars/:id', reqUpdateCar);
-carsRouter.post('/cars', reqAddCar);
 carsRouter.get('/cars/MaxID', reqMaxID);
+carsRouter.get('/cars/cart/:userId', reqCartItems);
+carsRouter.put('/cars/:id', reqUpdateCar);
+carsRouter.put('/cars/:buyerid/buy/:id', reqBuyNow);
+carsRouter.put('/cars/:userid/addtocart/:id', reqAddCartItem);
+carsRouter.post('/cars', reqAddCar);
 carsRouter.delete('/cars/:id', reqDeleteCar);
+
 
 // Create upload middleware with configurations.
 const __filename = fileURLToPath(import.meta.url);
@@ -43,7 +47,7 @@ const upload = multer({
     }
   },
 });
-
+//Multiple image upload endpoint
     carsRouter.post('/upload', upload.array('images', 2), (req, res) => {
 
     if (!req.files || req.files.length === 0) {

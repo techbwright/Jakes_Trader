@@ -106,13 +106,13 @@ imgUploadPaths.value = response.data.imgUrls.map(path => path);
 };  
 </script>
 <template>
-    <section class="bg-red-50">
+    <section >
       <div class="container m-auto max-w-2xl py-10">       
-        <div class="bg-white px-6 py-2 mb-0 shadow-md rounded-t-md border m-4 md:m-0 border-b-0" >
+        <div class="bg-white px-6 py-2 mb-0 shadow-md rounded-t-md border m-4 md:m-0 border-b-0 border-red-500" >
 
 <!--Form for multiple image upload-->
     <form id="formMultiple" @submit.prevent="uploadMultipleImages()">
-  <h2 class="text-3xl text-center font-semibold mb-6">Add Car</h2>
+  <h2 class="text-3xl text-center font-semibold mb-6 text-red-500 mt-4">Add Car</h2>
   <div class="flex flex-row items-center justify-center mt-4">
       <input id="imgInput" ref="images" type="file" multiple :accept="acceptedImgTypes" @change="onFileChangeMultiple" name="images" style="display: none;" required />
       <label class="bg-red-500 py-2 px-2 m-4 hover:bg-red-600 text-white text-center font-bold rounded-full focus:outline-none focus:shadow-outline w-50" for="imgInput">Choose Images</label>
@@ -144,16 +144,16 @@ imgUploadPaths.value = response.data.imgUrls.map(path => path);
    </form>  
   </div> 
         <div
-          class="bg-white px-4 py-2 m-4 mb-4 mt-0 shadow-md rounded-b-md border md:m-0 border-t-0">
+          class="bg-white px-4 py-2 m-4 mb-4 mt-0 shadow-md rounded-b-md border md:m-0 border-t-0 border-red-500">
           <form @submit.prevent="handleSubmit">
             <div class="mb-4">
-              <label for="type" class="block text-gray-700 font-bold mb-2"
+              <label for="type" class="block text-red-500 font-bold mb-2"
                 >Car Type</label>
               <select 
                 v-model.trim="form.type"
                 id="type"
                 name="type"
-                class="border rounded w-full py-2 px-3"
+                class="border rounded border-red-500 w-full py-2 px-3"
                 required>
                 <option value="hot wheels">Hot Wheels</option>
                 <option value="matchbox">Matchbox</option>
@@ -161,36 +161,36 @@ imgUploadPaths.value = response.data.imgUrls.map(path => path);
               </select>
             </div>
             <div class="mb-4">
-              <label class="block text-gray-700 font-bold mb-2">Car Listing Name</label>
+              <label class="block text-red-500 font-bold mb-2">Car Listing Name</label>
               <input
                 type="text"
                 v-model.trim="form.title"
                 id="name"
                 name="name"
-                class="border rounded w-full py-2 px-3 mb-2"
+                class="border border-red-500 rounded w-full py-2 px-3 mb-2"
                 placeholder="eg. Dodge Charger"
                 required/>
             </div>
             <div class="mb-4">
               <label
                 for="description"
-                class="block text-gray-700 font-bold mb-2">Description</label>
+                class="block text-red-500 font-bold mb-2">Description</label>
               <textarea
                 v-model.trim="form.description"
                 id="description"
                 name="description"
-                class="border rounded w-full py-2 px-3"
+                class="border border-red-500 rounded w-full py-2 px-3"
                 rows="4"
                 placeholder="Add information about the car. Age, Condition, etc."></textarea>
             </div>
             <div class="mb-4">
-              <label for="type" class="block text-gray-700 font-bold mb-2"
+              <label for="type" class="block text-red-500 font-bold mb-2"
                 >Value</label>
               <select
                 v-model.trim="form.value"
                 id="value"
                 name="value"
-                class="border rounded w-full py-2 px-3"
+                class="border border-red-500 rounded w-full py-2 px-3"
                 required>
                 <option value="$2.00">$2.00</option>
                 <option value="$3.00">$3.00</option>
@@ -210,17 +210,22 @@ imgUploadPaths.value = response.data.imgUrls.map(path => path);
                 <option value="$55.00">$55.00</option>
                 <option value="$60.00">$60.00</option>
                 <option value="$65.00">$65.00</option>
+                <option value="$70.00">$70.00</option>
+                <option value="$75.00">$75.00</option>
+                <option value="$85.00">$85.00</option>
+                <option value="$95.00">$95.00</option>
+                <option value="$100.00">$100.00</option>
               </select>
             </div>
             <div class="mb-4">
-              <label class="block text-gray-700 font-bold mb-2">
+              <label class="block text-red-500 font-bold mb-2">
                 Location</label>
               <input
                 type="text"
                 v-model.trim="form.location"
                 id="location"
                 name="location"
-                class="border rounded w-full py-2 px-3 mb-2"
+                class="border border-red-500 rounded w-full py-2 px-3 mb-2"
                 placeholder="Car Location"
                 required/>
             </div>

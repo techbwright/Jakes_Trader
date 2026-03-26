@@ -3,7 +3,7 @@ import upload from '../middleware/imgUploading.js';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { getAllCars, getCarsByID, updateCar, addCar, deleteCar, getMaxID} from '../models/carModel.js';
+import { getAllCars, getCarsByID, updateCar, addCar, deleteCar, getMaxID, buyNow, getCartItems, addCartItem} from '../models/carModel.js';
 const app = express();
 
 //Get all cars
@@ -23,8 +23,6 @@ export const reqCarByID = async (req, res) => {
     const carID = req.params.id;
     try {
         const car = await getCarsByID(carID);
-        console.dir('Contoller car id sent: ' + carID);
-        console.dir(car);
         res.json(car);
     } catch (error) {
         console.error('Error fetching car by ID:', error);
@@ -39,14 +37,13 @@ export const reqUpdateCar = async (req, res) => {
     const { type, title, description, value, location, imgUrl, imgUrl2 } = req.body;
     try {
         const result = await updateCar(type, title, description, parseFloat(req.body.value.replace(/[$,]/g, "")), location, imgUrl, imgUrl2, carID);
-        //console.dir(result);
         res.json({ message: 'Car updated successfully' });
     } catch (error) {
         console.error('Error updating car:', error);
         res.status(500).json({ error: 'Internal Server Error' });
     }
 };
-//Get max ID for new car listing img names
+//Get max ID 
 export const reqMaxID = async (req, res) => {
     try {
         const maxID = await getMaxID();
@@ -58,40 +55,6 @@ export const reqMaxID = async (req, res) => {
     }
     //return maxID;
 };
-
-/***  Image uploading section ***/
-/* THIS IS THE POINT THAT WORKS FOR SINGLE UPLOAD */
-/*
-export const uploadImage = async (req, res) => {
-    try{
-       // express.post('/upload', upload.single('image'), (req, res) => {
-if (!req.file) {
-    console.log('No file uploaded. carController 67');
-    return res.status(400).send('No file uploaded.');
-  }
-  // Access file information from req.file
-  //console.log('File details:', req.file); 
-  const imageUrl = `/uploads/${req.file.filename}`;
-  //console.log('carContoller 73 file info: ' + JSON.stringify(req.file));
-  
-  res.status(200).json({
-    message: 'Controller 77 Image uploaded successfully!',
-    filePath: imageUrl,
-    //fileInfo: req.file //Works, just don't want exposed to client here.
-    
-  });
-   //console.log('Controller res message: ' + res.status.message); 
-}
-  catch (error) {
-        console.error('Car Controller 83 - Error uploading image:', error);
-        res.status(500).json({ 
-            message: 'Controller Internal Server Error' });
- };
-};
-*/
-
-
-/*** End Image Upload Section ***/
 
 export const reqAddCar = async (req, res) => {
     const { userid, type, title, description, value, location, imgUrl, imgUrl2 } = req.body;
@@ -119,3 +82,42 @@ export const reqDeleteCar = async (req, res) => {
     }
 };
 
+export const reqBuyNow = async (req, res) => {
+    const  buyerid  = req.params.buyerid;
+    const listingid = req.params.id;
+    console.dir('Listing ID:' + parseInt(listingid));
+    
+    try {
+        const result = await buyNow(buyerid, listingid);
+        res.status(200).json({ message: 'Car purchased successfully' });
+        console.log('Controller: Car purchased');
+    } catch (error) {
+        console.error('Error purchasing car:', error);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+};
+
+export const reqCartItems = async (req, res) => {
+    const userId = req.params.userId;
+    
+    try {
+       const cartItems = await getCartItems(userId);
+        res.status(200).json(cartItems);
+    } catch (error) {
+        console.error('Error fetching cart items:', error);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+};
+
+export const reqAddCartItem = async (req, res) => {
+    const userId = req.params.userid;
+    const listingId = req.params.id;
+    
+    try {
+        const result = await addCartItem(userId, listingId);
+        res.status(200).json({ message: 'Car added to cart successfully' });
+    } catch (error) {
+        console.error('Error adding car to cart:', error);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+};
