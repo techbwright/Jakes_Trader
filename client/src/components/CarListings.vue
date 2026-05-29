@@ -29,7 +29,6 @@ const response = await axios.get('/api/cars');
 //Brandcard Filter - By type
 if(searchTerm === undefined){//brandFilter === undefined){
    state.cars = response.data; 
-    
 }
 else{
     state.cars = 
@@ -62,8 +61,7 @@ console.error('Error Fetching Cars! ', error);
 <!--show Listing When Done Loading-->
 <div v-else class="grid grid-cols-1 md:grid-cols-3 gap-6">
     <!--limit number of cars to show, if no limit then show all of them-->
-<CarListing v-for="car in state.cars.slice(0, limit || state.cars.length)" :key="car.idcars" :car="car" />  
-  
+<CarListing v-for="car in state.cars.slice(0, limit || state.cars.length)" :key="car.idcars" :car="car"/> 
 </div>
 </div>
     </section>

@@ -1,6 +1,5 @@
 <script setup>
 import { RouterLink } from 'vue-router';
-//import {defineProps, ref, computed} from 'vue'
 import {ref, computed} from 'vue'
 const props = defineProps({
     car: Object

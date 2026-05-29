@@ -3,10 +3,8 @@ import axios from 'axios';
 import {ref} from 'vue';
 import { useToast } from 'vue-toastification';
 
-
 const toast = useToast();
-
-  const error = ref(null);
+const error = ref(null);
 
 export const useUserStore = defineStore('userStore', () => {
 const userName = ref('');
@@ -33,12 +31,10 @@ const userID = ref('');
         toast.error('Failed to Fetch User Info! Error:' + error.value);
       }
     }
-
     return {
       userName,
       userID,
       getUserInfo,
       error
     };
-
 }); 

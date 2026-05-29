@@ -9,10 +9,10 @@ const checkUserExists = async (username, email) => {
     return numResult;   
 };
 
-const createNewUser = async (username, email, hashedPassword) => {
+const createNewUser = async (username, email, hashedPassword, home_address, home_city, home_state, home_zip, home_country, shipping_address, shipping_city, shipping_state, shipping_zip, shipping_country) => {
     const [result] = await pool.query(
-        `INSERT INTO users (userid, username, email, password) VALUES (uuid_to_bin(uuid()), ?, ?, ?)`,
-        [username, email, hashedPassword]
+        `INSERT INTO users (userid, username, email, password, home_address, home_city, home_state, home_zip, home_country, shipping_address, shipping_city, shipping_state, shipping_zip, shipping_country) VALUES (uuid_to_bin(uuid()), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [username, email, hashedPassword, home_address, home_city, home_state, home_zip, home_country, shipping_address, shipping_city, shipping_state, shipping_zip, shipping_country]
     );
     return result;
 };

@@ -3,20 +3,12 @@ import ModalCloseButton from './ModalCloseButton.vue';
 import userLoginModal from './userLoginModal.vue';
 import userOptionsModal from './userOptionsModal.vue';
 import { useModalStore } from '@/stores/modalStore';
-
 import { useAuthStore } from '@/stores/auth';
 import { storeToRefs } from 'pinia';
 import { ref, computed } from 'vue';
 const store = useModalStore();
 const authStore = useAuthStore();
 const { isAuthenticated } = storeToRefs(authStore);
-/*
-const closeLoginModal = computed(() => {
-    if(isAuthenticated.value === true){
-        return store.closeModal();
-    }
-    return null;
-});*/
 </script>
 <template>
       <Transition name="modal-fade">
@@ -27,10 +19,7 @@ const closeLoginModal = computed(() => {
       
         <div v-if="store.currentContentId === 'userOptions'">
          <div class="flex items-center">
-            
           <ModalCloseButton @click="store.closeModal" class="close-btn"/> 
-         
-          
           <slot>
           <!--Slot for modal content (re-usable)-->
           <userOptionsModal/>
@@ -56,22 +45,10 @@ const closeLoginModal = computed(() => {
 .modal-fade-leave-active {
   transition: opacity 1.0s ease;
 }
-
 .modal-fade-enter-from,
 .modal-fade-leave-to {
   opacity: 0;
 }
-/*
-.modal-fade-enter-active .modal,
-.modal-fade-leave-active .modal {
-  transition: transform 1.0s ease;
-}
-
-.modal-fade-enter-from .modal,
-.modal-fade-leave-to .modal {
-  transform: scale(1.1);
-}
-*/
 .modal-wrapper {
        position: fixed;
        left: 50%;

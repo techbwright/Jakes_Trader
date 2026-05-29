@@ -147,4 +147,9 @@ const addCartItem = async (userId, listingId) => {
     return result;
 }
 
-export {getAllCars, getCarsByID, updateCar, addCar, deleteCar, getMaxID, buyNow, getCartItems, addCartItem};
+const removeCartItem = async (userId, listingId) => {
+    const [result] = await pool.query(`UPDATE cars SET soldtoid = null WHERE soldtoid = uuid_to_bin(?) AND listingid = ?`, [userId, listingId]);
+    return result;
+}
+
+export {getAllCars, getCarsByID, updateCar, addCar, deleteCar, getMaxID, buyNow, getCartItems, addCartItem, removeCartItem};

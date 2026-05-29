@@ -33,7 +33,6 @@ const userCreds = {
             <img class="w-40 mx-auto" :src="logoNavName" alt="Logo">
       <h1 class="text-red-700 text-center text-4xl mb-6">Login</h1>
       </div>
-
       <div class="text-center">
       <label for="userName" class="text-red-700 text-lg mt-8">User Name</label><br/>
       <input type="text"
@@ -54,11 +53,12 @@ const userCreds = {
       <br/>
       <div class="flex justify-center py-6 px-2">
       <button 
-       class="bg-red-500 text-white
-                     hover:bg-red-700 hover:text-white
-                    text-red-700
-                    rounded-md
-                    px-6 py-2 mt-2"
+       class="bg-red-500
+              text-red-700
+              hover:bg-red-700 
+              hover:text-white
+              rounded-md
+              px-6 py-2 mt-2"
                     type="submit"
                     >Login</button>
                      </div>
@@ -67,5 +67,4 @@ const userCreds = {
   </form>
 </template>
 <style scoped>
-
 </style>

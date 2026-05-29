@@ -71,7 +71,7 @@ component: NotFoundView
 
 
 //User authentication for protected routes
-router.beforeEach((to, from, next) => {
+router.beforeEach(async(to, from, next) => {
 //Must create auth store here because the guard runs after 'app.use(router)' in main.js    
 const authStore = useAuthStore();
 const { isAuthenticated } = storeToRefs(authStore);   

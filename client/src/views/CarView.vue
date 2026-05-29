@@ -10,7 +10,6 @@ import axios from 'axios';
 
 const authStore = useAuthStore();
 const { isAuthenticated } = storeToRefs(authStore);
-
 const listingOwner = ref('');
 const currentUserID = ref('');
 const soldToID = ref('');
@@ -120,15 +119,9 @@ let USDollar = new Intl.NumberFormat('en-US', {
               </h3>
               <p class="mb-4">
                 {{ state.car.description }}</p>
-
                 <div class="flex flex-row gap-4 m-auto">
               <h3 class="text-red-800 text-lg font-bold ">Buy It Price</h3>
-              
-                
-                
               <p class="mt-1">{{USDollar.format(state.car.value) }}</p>
-             
-              
               <button v-if="isAuthenticated && currentUserID !== listingOwner" @click="buyNow" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 mt-0 rounded-full focus:outline-none focus:shadow-outline">
                 Buy Now
               </button>
@@ -136,7 +129,6 @@ let USDollar = new Intl.NumberFormat('en-US', {
                 Add To Cart
               </button>
               </div>
-             
             </div>
           </main>
           <!-- Sidebar -->

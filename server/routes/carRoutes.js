@@ -1,5 +1,5 @@
 import express from 'express';
-import { reqAllCars, reqCarByID, reqUpdateCar, reqAddCar, reqMaxID, reqDeleteCar, reqBuyNow, reqCartItems, reqAddCartItem } from '../controllers/carController.js';
+import { reqAllCars, reqCarByID, reqUpdateCar, reqAddCar, reqMaxID, reqDeleteCar, reqBuyNow, reqCartItems, reqAddCartItem, reqRemoveCartItem } from '../controllers/carController.js';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
@@ -14,6 +14,7 @@ carsRouter.get('/cars/cart/:userId', reqCartItems);
 carsRouter.put('/cars/:id', reqUpdateCar);
 carsRouter.put('/cars/:buyerid/buy/:id', reqBuyNow);
 carsRouter.put('/cars/:userid/addtocart/:id', reqAddCartItem);
+carsRouter.put('/cars/:userid/removefromcart/:id', reqRemoveCartItem);
 carsRouter.post('/cars', reqAddCar);
 carsRouter.delete('/cars/:id', reqDeleteCar);
 

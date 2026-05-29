@@ -35,7 +35,8 @@ const { isAuthenticated } = storeToRefs(authStore);
                     px-2 py-2">
                     Logout
                      </button>
-
+<!-- Chose To End The Application Here As It Shocases Everything I Want It To - Leaving These In Case I Decide To Build More Later -->
+ <!--
                     <button v-if="isAuthenticated" class="bg-white text-red-500
                      hover:text-red-700
                     px-2 py-2">
@@ -47,7 +48,7 @@ const { isAuthenticated } = storeToRefs(authStore);
                     px-2 py-2">
                     My Account
                     </button>
-
+-->
                     <router-link v-if="!isAuthenticated" 
         to="/createUser" class="text-red-500 hover:text-red-700">
         <span @click="modalStore.closeModal">Create Account</span>
@@ -58,15 +59,13 @@ const { isAuthenticated } = storeToRefs(authStore);
 </template>
 <style scoped>
 .form {
-           display: flex;
-           flex-direction: column;
-            width: auto;
-       height: auto;
-       padding: 8px;
-           
-           width: 20vw;
-           height: 60vh;
-           
+        display: flex;
+        flex-direction: column;
+        width: auto;
+        /*height: auto;*/
+        padding: 8px;
+        width: 20vw;
+        height: 60vh;
            label {
            font-size: 18px;
            font-weight: 500;

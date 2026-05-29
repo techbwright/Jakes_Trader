@@ -41,7 +41,6 @@ const updatedCar = {
   imgUrl: imgUploadPaths.value[0],
   imgUrl2: imgUploadPaths.value[1]
 }
-
 try{
   console.log('This is the updatedCar:', updatedCar);
   console.log('This is the carId:', carId);
@@ -223,6 +222,7 @@ form.location = state.car.location;
                 <option value="$50.00">$50.00</option>
                 <option value="$55.00">$55.00</option>
                 <option value="$60.00">$60.00</option>
+                <option value="$65.00">$65.00</option>
               </select>
             </div>
             <div class="mb-4">
